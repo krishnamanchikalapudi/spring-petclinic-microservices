@@ -1,6 +1,18 @@
 spring:
   application:
     name: admin-server
+  web:
+    resources:
+      add-mappings: true
+---
+springdoc:
+  show-actuator: false
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui/index.html
 ---
 spring:
   config:

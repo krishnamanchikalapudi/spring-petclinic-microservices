@@ -13,15 +13,22 @@ spring:
     chat:
       client:
         enabled: true
-    openai:
-      api-key: ${OPENAI_API_KEY:demo}
-      # Uncomment the following properties when using Azure OpenAI / Microsoft Foundry:
-      # base-url: ${AZURE_OPENAI_ENDPOINT}
-      # microsoft-foundry: true
+    # openai:
+    #   api-key: ${OPENAI_API_KEY:demo}
+    #   # Uncomment the following properties when using Azure OpenAI / Microsoft Foundry:
+    #   # base-url: ${AZURE_OPENAI_ENDPOINT}
+    #   # microsoft-foundry: true
+    #   chat:
+    #     temperature: 0.7
+    #     model: gpt-4o-mini
+    #     # microsoft-deployment-name: gpt-4o
+    ## OLLAMA
+    ollama:
+      base-url: http://localhost:11434
       chat:
-        temperature: 0.7
-        model: gpt-4o-mini
-        # microsoft-deployment-name: gpt-4o
+        options:
+          model: qwen3.5:2b
+          temperature: 0.99
 
 
 logging:
@@ -32,6 +39,15 @@ logging:
           chat:
             client:
               advisor: DEBUG
+---
+springdoc:
+  show-actuator: false
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
 ---
 spring:
   config:

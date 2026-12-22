@@ -10,7 +10,7 @@ build(){
   echo ""
   echo " --------------------------------- "
   echo "Building the Spring Petclinic microservices project..."
-  ./mvnw clean install -DskipTests
+  mvn clean package -DskipTests -q
 
   mkdir -p ./target && chmod 755 ./target
 }
@@ -101,24 +101,61 @@ stop_all(){
   for i in "${!APP_PORTS[@]}"; do
     port="${APP_PORTS[$i]}"
     module="${APP_MODULES[$i]}"
-    pid_file="./target/${module}.pid"
-    if [ -f "$pid_file" ]; then
-      pid=$(cat "$pid_file")
+    # pid_file="./target/${module}.pid"
+    # if [ -f "$pid_file" ]; then
+    #   pid=$(cat "$pid_file")
       if kill -0 "$pid" >/dev/null 2>&1; then
         echo "Stopping service $module on port $port (PID $pid)..."
-        kill -9 "$pid"
-        rm -f "$pid_file"
+        kill -9 "$pid" &
+        rm -f "$pid_file" 2>/dev/null
+        sleep 1
       fi
-    fi
+    # fi
   done
 
-  rm -rf ./target && mvn clean
+  rm -rf ./target && mvn clean -q
 }
 healthcheck_all() {
   echo ""
   echo " --------------------------------- "
   echo " HEALTH CHECKS..."
-
+  for i in "${!APP_PORTS[@]}"; do
+    port="${APP_PORTS[$i]}"
+    http_code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:$port/actuator/health")
+    if [ "$http_code" -eq 200 ]; then
+      echo "   HTTP Status: $http_code, Service on port $port is healthy."
+    else
+      echo "   HTTP Status: $http_code, Service on port $port is not healthy."
+    fi
+  done
+}
+apidocs_check(){
+  echo ""
+  echo " --------------------------------- "
+  echo " API DOCS CHECKS..."
+  for i in "${!APP_PORTS[@]}"; do
+    port="${APP_PORTS[$i]}"
+    http_code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:$port/api-docs")
+    if [ "$http_code" -eq 200 ]; then
+      echo "   HTTP Status: $http_code, Service on port $port API DOCS is available."
+    else
+      echo "   HTTP Status: $http_code, Service on port $port API DOCS is not available."
+    fi
+  done
+}
+swagger_check(){
+  echo ""
+  echo " --------------------------------- "
+  echo " SWAGGER CHECKS..."
+  for i in "${!APP_PORTS[@]}"; do
+    port="${APP_PORTS[$i]}"
+    http_code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:$port/swagger-ui/index.html")
+    if [ "$http_code" -eq 200 ]; then
+      echo "   HTTP Status: $http_code, Service on port $port SWAGGER is available."
+    else
+      echo "   HTTP Status: $http_code, Service on port $port SWAGGER is NOT available."
+    fi
+  done
 }
 
 # Normalize argument to uppercase
@@ -126,18 +163,31 @@ arg=$(printf '%s' "$arg" | tr '[:lower:]' '[:upper:]' | xargs)
 echo "User Action: ${arg}"
 
 case $arg in
-  ALL|START|UP|DEFAULT)
+  BUILD)
     build
-    start_all
+    ;;
+  ALL|START|UP|DEFAULT)
+    stop_all &&  echo ""
+    build && echo ""
+    start_all && echo ""
+    healthcheck_all && echo ""
+    apidocs_check && echo ""
+    swagger_check && echo ""
     ;;
   STOP)
     stop_all
     ;;
-  HEALTH)
+  HEALTH|STATUS|CHECK)
     healthcheck_all
     ;;
+  APIDOCS|API|DOCS)
+    apidocs_check
+    ;;
+  SWAGGER|YML|YAML)
+    swagger_check
+    ;;
   *)
-  echo "Usage: $0 <START|STOP|HEALTH>"
+  echo "Usage: $0 <START|STOP|HEALTH|APIDOCS|SWAGGER|BUILD>"
   exit 1
   ;;
 esac

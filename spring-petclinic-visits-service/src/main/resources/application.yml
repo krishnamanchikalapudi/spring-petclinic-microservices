@@ -12,7 +12,15 @@ spring:
       on-profile: "!kubernetes"
     import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888/}
 
-
+---
+springdoc:
+  show-actuator: false
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
 ---
 spring:
   config:
