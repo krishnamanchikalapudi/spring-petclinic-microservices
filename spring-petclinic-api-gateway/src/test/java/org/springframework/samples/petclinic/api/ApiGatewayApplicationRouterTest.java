@@ -46,4 +46,15 @@ class ApiGatewayApplicationRouterTest {
             .exchange()
             .expectStatus().isNotFound();
     }
+
+    @Test
+    void doesNotServeTheVueApplicationForSwaggerAndApiDocs() {
+        for (String path : new String[]{"/swagger-ui/index.html", "/swagger-ui.html", "/api-docs"}) {
+            client.get()
+                .uri(path)
+                .accept(MediaType.TEXT_HTML)
+                .exchange()
+                .expectStatus().isNotFound();
+        }
+    }
 }

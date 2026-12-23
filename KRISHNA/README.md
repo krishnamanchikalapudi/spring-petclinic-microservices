@@ -63,25 +63,43 @@ Build, integrate, and test Model Context Protocol (MCP) servers and clients with
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>${springdoc.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
     ```
-- Update every modules ./spring-petclinic-*/pom.yml
+- Update every modules
+    - ./spring-petclinic-config-server/pom.yml, ./spring-petclinic-customers-service/pom.yml, ./spring-petclinic-discovery-server/pom.yml, ./spring-petclinic-genai-service/pom.yml, ./spring-petclinic-vets-service/pom.yml, ./spring-petclinic-visits-service/pom.yml
     ```
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         </dependency>
     ```
+    - ./spring-petclinic-admin-server/pom.yml, ./spring-petclinic-api-gateway/pom.yml
+    ```
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+        </dependency>
+    ```
+    
 - Update every modules ./spring-petclinic-*/src/main/resources/application.yml
     ```
-        ---
-        springdoc:
-            show-actuator: true
-            api-docs:
-                enabled: true
-                path: /api-docs
-            swagger-ui:
-                enabled: true
-                path: /swagger-ui.html
+    spring:
+        web:
+            resources:
+            add-mappings: true
+
+    springdoc:
+        show-actuator: false
+        api-docs:
+            enabled: true
+            path: /api-docs
+        swagger-ui:
+            enabled: true
+            path: /swagger-ui.html
     ```
 
 

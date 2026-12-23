@@ -9,6 +9,9 @@ spring:
     cache-names: vets
   profiles:
     active: production
+  web:
+    resources:
+      add-mappings: true
 ---
 springdoc:
   show-actuator: false

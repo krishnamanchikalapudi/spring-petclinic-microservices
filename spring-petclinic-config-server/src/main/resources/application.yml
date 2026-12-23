@@ -1,5 +1,8 @@
 server.port: 8888
 spring:
+  web:
+    resources:
+      add-mappings: true
   cloud:
     config:
       server:
@@ -13,4 +16,13 @@ spring:
         # Use the File System Backend to avoid git pulling. Enable "native" profile in the Config Server.
         native:
           searchLocations: file:///${GIT_REPO}
+---
+springdoc:
+  show-actuator: false
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
 

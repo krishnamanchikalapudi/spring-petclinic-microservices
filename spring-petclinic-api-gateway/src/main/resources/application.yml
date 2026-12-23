@@ -5,6 +5,9 @@ spring:
     admin:
       client:
         enabled: false
+  web:
+    resources:
+      add-mappings: true
   cloud:
     gateway:
       server:

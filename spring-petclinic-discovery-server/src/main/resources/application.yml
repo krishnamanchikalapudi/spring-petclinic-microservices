@@ -3,6 +3,9 @@ spring:
     name: discovery-server
   config:
     import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888/}
+  web:
+    resources:
+      add-mappings: true
 
 # Avoid some debugging logs at startup
 logging:
@@ -12,6 +15,15 @@ logging:
         boot: INFO
         web: INFO
 
+---
+springdoc:
+  show-actuator: false
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
 ---
 spring:
   config:
