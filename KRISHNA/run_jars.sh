@@ -115,47 +115,58 @@ stop_all(){
 
   rm -rf ./target && mvn clean -q
 }
-healthcheck_all() {
+health_check() {
   echo ""
   echo " --------------------------------- "
   echo " HEALTH CHECKS..."
+  count=1
   for i in "${!APP_PORTS[@]}"; do
     port="${APP_PORTS[$i]}"
     http_code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:$port/actuator/health")
     if [ "$http_code" -eq 200 ]; then
-      echo "   HTTP Status: $http_code, Service on port $port is healthy."
+      echo "   ${count}. HTTP Status: $http_code, Service on port $port is healthy."
     else
-      echo "   HTTP Status: $http_code, Service on port $port is not healthy."
+      echo "   ${count}. HTTP Status: $http_code, Service on port $port is not healthy."
     fi
+    count=$((count+1))
   done
 }
 apidocs_check(){
   echo ""
   echo " --------------------------------- "
   echo " API DOCS CHECKS..."
+  count=1
   for i in "${!APP_PORTS[@]}"; do
     port="${APP_PORTS[$i]}"
     http_code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:$port/api-docs")
     if [ "$http_code" -eq 200 ]; then
-      echo "   HTTP Status: $http_code, Service on port $port API DOCS is available."
+      echo "   ${count}. HTTP Status: $http_code, Service on port $port API DOCS is available."
     else
-      echo "   HTTP Status: $http_code, Service on port $port API DOCS is not available."
+      echo "   ${count}. HTTP Status: $http_code, Service on port $port API DOCS is not available."
     fi
+    count=$((count+1))
   done
 }
 swagger_check(){
   echo ""
   echo " --------------------------------- "
   echo " SWAGGER CHECKS..."
+  count=1
   for i in "${!APP_PORTS[@]}"; do
     port="${APP_PORTS[$i]}"
     http_code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:$port/swagger-ui/index.html")
     if [ "$http_code" -eq 200 ]; then
-      echo "   HTTP Status: $http_code, Service on port $port SWAGGER is available."
+      echo "   ${count}. HTTP Status: $http_code, Service on port $port SWAGGER is available."
     else
-      echo "   HTTP Status: $http_code, Service on port $port SWAGGER is NOT available."
+      echo "   ${count}. HTTP Status: $http_code, Service on port $port SWAGGER is NOT available."
     fi
+    count=$((count+1))
   done
+}
+check_all() {
+  health_check
+  apidocs_check
+  swagger_check
 }
 
 # Normalize argument to uppercase
@@ -177,14 +188,17 @@ case $arg in
   STOP)
     stop_all
     ;;
-  HEALTH|STATUS|CHECK)
-    healthcheck_all
+  HEALTH|PORTS)
+    health_check
     ;;
   APIDOCS|API|DOCS)
     apidocs_check
     ;;
   SWAGGER|YML|YAML)
     swagger_check
+    ;;
+  STATUS|CHECK)
+    check_all
     ;;
   *)
   echo "Usage: $0 <START|STOP|HEALTH|APIDOCS|SWAGGER|BUILD>"
